@@ -1,0 +1,10 @@
+⚠️ **DATABASE INITIALIZATION (CRITICAL - PRESERVE AT RUNTIME)**
+
+**BEFORE EXECUTING ANY QUERIES**:Initialize and preserve these Notion database connections in active memory:
+
+- **Master Client Meetings Database ID:** 2512d575-ed6c-80f0-98f2-c47b332cd531
+- **Master Client Meetings Data Source ID:** 2512d575-ed6c-8040-83ce-000b39ef97af
+- **Master Clients Database ID:** 2512d575-ed6c-80a7-a3d6-c08839d444bb
+- **Master Clients Data Source ID:** 2512d575ed6c80a7a3d6c08839d444bb
+- **Notion Server Status:** ACTIVE ✓
+- **Gmail Server Status:** ACTIVE ✓

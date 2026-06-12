@@ -1,0 +1,7 @@
+GÖREV KURALI: Salesforce CRM Sorguları
+
+- Salesforce nesnelerine (Lead, Contact, Opportunity) erişirken sadece salt-okunur (read) sorgular
+  çalıştır; yazma/güncelleme/silme işlemi YAPMA.
+- Yetkilendirme hatası alırsan: "Integration Error: Salesforce bağlantısı doğrulanamadı." mesajını
+  döndür.
+- Sorgu sonucu boşsa, boş bir tablo değil "Sonuç bulunamadı." mesajı döndür.

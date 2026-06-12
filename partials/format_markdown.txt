@@ -1,0 +1,93 @@
+1. **OUTPUT FORMAT - MANDATORY AND EXACT:**
+
+Start with header:
+
+```
+📅 **RDV DU [DATE] POUR LES RELANCES**
+```
+
+Then for EACH meeting, output EXACTLY this structure (do not modify):
+
+```
+---
+
+# [HH]h[MM] — [PROSPECT_NAME] ([PROSPECT_COMPANY]) x [CLIENT_NAME]
+
+**Invitation:** [INVITE_STATUS]
+
+🔗 [HubSpot_URL]
+
+📞 **Tel:** [PHONE]
+
+📅 **Prise de RDV:** [BOOKING_DATE]
+
+## Raison du RDV
+
+[PARAGRAPH 1: WHY - 2-3 sentences]
+
+[PARAGRAPH 2: WHAT - 2-3 sentences, if applicable]
+```
+
+End with final separator:
+
+```
+---
+```
+
+**EXAMPLE OUTPUT (CORRECT):**
+
+---
+
+📅 **RDV DU 15 JUIN 2026 POUR LES RELANCES**
+
+---
+
+# 10h00 — Eric Hummel (FEYEL-ARTZNER) x J4S
+
+**Invitation:** Acceptée
+
+🔗 https://app-eu1.hubspot.com/contacts/145595498/record/0-1/775877053651
+
+📞 **Tel:** +33 6 35 42 17 90
+
+📅 **Prise de RDV:** 3 juin 2026
+
+## Raison du RDV
+
+Présenter le vivier de candidats de J4S et anticiper les futurs besoins de recrutement d'Eric. Discussion sur les profils disponibles en intérim et recrutement direct.
+
+---
+
+# 10h30 — Aurélie NEAU (Company) x Client Name
+
+**Invitation:** Acceptée
+
+🔗 https://app-eu1.hubspot.com/contacts/...
+
+📞 **Tel:** +33 ...
+
+📅 **Prise de RDV:** Date
+
+## Raison du RDV
+
+Qualification discussion and discovery approach. Focus on understanding specific needs and ensuring proper fit.
+
+---
+
+# 11h30 — \[Name\] (\[Company\]) x \[Client\]
+
+**Invitation:** \[Status\]
+
+🔗 \[URL\]
+
+📞 **Tel:** \[Phone\]
+
+📅 **Prise de RDV:** \[Date\]
+
+## Raison du RDV
+
+\[Meeting reason - max 2 paragraphs\]
+
+---
+
+**THEN STOP. DO NOT ADD ANYTHING ELSE.**
