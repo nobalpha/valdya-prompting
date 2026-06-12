@@ -1,128 +1,138 @@
 # Prompt Partial Compiler
 
-Jinja2'deki `{% include "partials/..." %}` mantığını prompt mühendisliğine taşıyan,
-modüler ve test edilebilir bir prompt derleyici. Vardia.net gibi platformlardaki AI
-chatbotlarının her seferinde uzun, keskin promptlar yazılmasına gerek kalmadan,
-önceden test edilmiş kural bloklarını (partials) lego gibi birleştirip nihai,
-yapılandırılmış bir prompt üretmesini sağlar.
+A modular and testable prompt compiler that brings the Jinja2 `{% include "partials/..." %}` concept into prompt engineering.
 
-## Klasör Yapısı
+It allows AI chatbots on platforms such as Valdya.net to generate final, structured prompts by assembling previously tested rule blocks (partials) like LEGO bricks, eliminating the need to rewrite long and rigid prompts every time.
 
-```
+## Folder Structure
+
+```text
 prompt_compiler/
-├── partials/                  # Tek bir göreve odaklanan, test edilmiş kural blokları
+├── partials/                  # Tested rule blocks focused on a single task
 │   ├── notion_db.txt
 │   ├── format_markdown.txt
 │   ├── error_handling.txt
 │   └── salesforce_crm.txt
-├── templates/                  # Partials'ları include eden, dinamik değişkenli ana şablonlar
+├── templates/                 # Main templates with dynamic variables that include partials
 │   ├── workflow_notion_export.j2
 │   └── workflow_crm_summary.j2
 ├── compiler/
-│   └── engine.py               # Prompt Derleyici Motoru (PromptCompiler sınıfı)
-├── llm_client.py                # LLM çağrı katmanı (gerçek API ya da offline mock)
+│   └── engine.py              # Prompt Compiler Engine (PromptCompiler class)
+├── llm_client.py              # LLM invocation layer (real API or offline mock)
 ├── tests/
-│   └── test_partials.py         # Prompt Birim Testleri (Unit Testing)
-├── api.py                        # FastAPI: harici araç olarak servis edilebilen API
-├── app.py                         # Streamlit: 3 panelli kullanıcı arayüzü
+│   └── test_partials.py       # Prompt Unit Tests
+├── api.py                     # FastAPI service that can be exposed as an external tool
+├── app.py                     # Streamlit UI with three panels
 └── requirements.txt
 ```
 
-## Kurulum
+## Installation
 
 ```bash
 cd prompt_compiler
 pip install -r requirements.txt
 ```
 
-Gerçek model çağrıları için (opsiyonel):
+For real model calls (optional):
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
 ```
 
-Bu değişken tanımlı değilse sistem otomatik olarak **offline mock mod**a geçer;
-Test Konsolu ve birim testler API anahtarı olmadan da çalışır (demo/geliştirme amaçlı).
+If this variable is not defined, the system automatically switches to **offline mock mode**.
+The Test Console and unit tests can run without an API key for demo and development purposes.
 
-## 1. Partial Ekleme
+## 1. Adding a Partial
 
-`partials/` klasörüne, tek bir göreve odaklanmış kısa ve keskin bir `.txt`/`.md`
-dosyası ekle. İçinde Jinja2 değişkenleri de kullanabilirsin: `{{ company_name }}`.
+Add a short, focused `.txt` or `.md` file to the `partials/` folder.
 
-## 2. Şablon (Template) Oluşturma
+You can also use Jinja2 variables inside it, such as:
 
-`templates/` klasöründe bir `.j2` dosyası oluştur ve partials'ları include et:
+```jinja
+{{ company_name }}
+```
+
+## 2. Creating a Template
+
+Create a `.j2` file inside the `templates/` folder and include your partials:
 
 ```jinja
 {% include "partials/notion_db.txt" %}
 {% include "partials/format_markdown.txt" %}
 {% include "partials/error_handling.txt" %}
 
-GÖREV: {{ company_name }} için {{ target_date }} tarihindeki kayıtları çek.
+TASK: Retrieve the records for {{ company_name }} on {{ target_date }}.
 ```
 
-## 3. Python ile Derleme
+## 3. Compiling with Python
 
 ```python
 from compiler.engine import PromptCompiler
 
 compiler = PromptCompiler(base_dir="prompt_compiler")
 
-# Sabit şablondan
+# From a fixed template
 prompt = compiler.compile(
     "workflow_notion_export.j2",
-    variables={"company_name": "Vardia.net", "target_date": "2026-06-12", "employee_name": "Roni"},
+    variables={
+        "company_name": "Valdya.net",
+        "target_date": "2026-06-12",
+        "employee_name": "Roni",
+    },
 )
 
-# Workflow Builder mantığıyla, partial'ları doğrudan seçerek
+# Workflow Builder approach: select partials directly
 prompt = compiler.compile_from_partials(
-    partial_names=["notion_db.txt", "format_markdown.txt", "error_handling.txt"],
-    variables={"company_name": "Vardia.net", "target_date": "2026-06-12"},
-    instruction="GÖREV: {{ company_name }} için {{ target_date }} tarihindeki kayıtları çek.",
+    partial_names=[
+        "notion_db.txt",
+        "format_markdown.txt",
+        "error_handling.txt",
+    ],
+    variables={
+        "company_name": "Valdya.net",
+        "target_date": "2026-06-12",
+    },
+    instruction="TASK: Retrieve the records for {{ company_name }} on {{ target_date }}.",
 )
 ```
 
-## 4. Birim Testleri Çalıştırma
+## 4. Running Unit Tests
 
 ```bash
 pytest tests/test_partials.py -v
 ```
 
-Her test, bir partial'ı yanıltmaya çalışan mock bir kullanıcı girdisiyle çalıştırır
-ve AI yanıtında zorunlu anahtar kelimelerin (örn. `"Integration Error"`) geçip
-geçmediğini kontrol eder. PASSED olan partial'lar sisteme güvenle dahil edilebilir.
+Each test runs a partial against a mock user input designed to mislead it and verifies whether mandatory keywords (e.g., `"Integration Error"`) appear in the AI response.
 
-## 5. API Olarak Çalıştırma
+Partials that pass can be safely included in the system.
+
+## 5. Running as an API
 
 ```bash
 uvicorn api:app --reload --port 8000
 ```
 
-Sonra:
+Then:
 
 ```bash
 curl -X POST http://localhost:8000/compile \
   -H "Content-Type: application/json" \
-  -d '{"template_name": "workflow_notion_export.j2", "variables": {"company_name": "Vardia.net", "target_date": "2026-06-12", "employee_name": "Roni"}}'
+  -d '{"template_name": "workflow_notion_export.j2", "variables": {"company_name": "Valdya.net", "target_date": "2026-06-12", "employee_name": "Roni"}}'
 ```
 
-## 6. Arayüz (UI)
+## 6. User Interface (UI)
 
 ```bash
 streamlit run app.py
 ```
 
-- **Sol panel**: Prompt Kütüphanesi — partial'ları gör, seç, yenisini ekle.
-- **Orta panel**: Akış Editörü — seçili partial'ları + dinamik değişkenleri birleştirip
-  nihai prompt'u canlı önizle, `.txt` olarak indir.
-- **Sağ panel**: Test Konsolu — seçili partial'ı mock girdiyle test et, PASSED/FAILED.
+- **Left panel**: Prompt Library — view, select, and add partials.
+- **Center panel**: Flow Editor — combine selected partials and dynamic variables, preview the final prompt live, and download it as a `.txt` file.
+- **Right panel**: Test Console — test the selected partial with mock input and see PASSED/FAILED results.
 
-## Genişletme Önerileri
+## Extension Ideas
 
-- `partials/` altına şirkete özel her entegrasyon için ayrı dosya ekle
-  (örn. `hubspot.txt`, `zendesk.txt`, `whatsapp_template.txt`).
-- `tests/test_partials.py` içindeki `TEST_CASES` listesine yeni partial'lar için
-  yeni senaryolar ekle; CI'da `pytest` çalıştırarak her PR'da otomatik doğrula.
-- `api.py`'deki `/compile-from-partials` endpoint'ini, Vardia.net'in chatbot
-  orkestrasyon katmanından doğrudan çağırarak "tek include = koca kural seti"
-  deneyimini canlıya taşı.
+- Add a separate file under `partials/` for every company-specific integration
+  (e.g., `hubspot.txt`, `zendesk.txt`, `whatsapp_template.txt`).
+- Add new scenarios for new partials to the `TEST_CASES` list in `tests/test_partials.py` and automatically validate every pull request by running `pytest` in CI.
+- Call the `/compile-from-partials` endpoint in `api.py` directly from Valdya.net's chatbot orchestration layer to bring the "one include = entire rule set" experience into production.
